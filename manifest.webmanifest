@@ -1,0 +1,25 @@
+{
+  "name": "Extrema Pasión — Pedidos y Notas de Remisión",
+  "short_name": "Extrema Pasión",
+  "description": "App móvil para agentes de ventas de Extrema Pasión: catálogo de tequilas, cremas y licores con precios menudeo, mayoreo y especial, y nota de remisión personalizada.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f4ef",
+  "theme_color": "#7a1f2b",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

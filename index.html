@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7a1f2b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="App móvil para agentes de ventas de Extrema Pasión: levantamiento de pedidos con precios menudeo, mayoreo y especial, y nota de remisión personalizada." />
+  <title>Extrema Pasión — Levantamiento de Pedidos y Nota de Remisión</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-logo-wrap" id="header-logo-wrap" aria-hidden="true">
+          <img src="./logo-extrema-pasion.jpg" alt="Extrema Pasión" />
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title" id="header-company-name">Extrema Pasión</h1>
+          <p class="brand-subtitle" id="header-agent-name">Agente de Ventas · Ruta Principal</p>
+        </div>
+      </div>
+      <div class="folio-chip tabular" title="Siguiente folio de remisión">
+        <span class="folio-dot" aria-hidden="true"></span>
+        <span id="header-next-folio">EP-1001</span>
+      </div>
+    </header>
+
+    <!-- Main Tab Views -->
+    <main class="main-content">
+      <!-- TAB 1: LEVANTAMIENTO DE PEDIDO -->
+      <section class="tab-view active" id="view-pedido" aria-label="Nuevo pedido">
+        <!-- Cliente Destino -->
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title">1. Cliente destino</h2>
+            <button type="button" class="btn btn-ghost" id="btn-toggle-quick-client">+ Nuevo rápido</button>
+          </div>
+          <div class="client-picker-row">
+            <select id="order-client-select" class="select" aria-label="Seleccionar cliente destino"></select>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-selected-client" title="Editar datos del cliente">Editar</button>
+          </div>
+
+          <div class="client-preview" id="selected-client-preview"></div>
+
+          <!-- Quick inline new client capture -->
+          <div class="client-quick-form" id="quick-client-form" hidden>
+            <div class="field">
+              <label class="field-label" for="qc-business">Negocio o razón social *</label>
+              <input type="text" id="qc-business" class="input" placeholder="Ej. Vinatería La Antigua" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label" for="qc-contact">Contacto / Recibe *</label>
+                <input type="text" id="qc-contact" class="input" placeholder="Ej. Sr. Alejandro Ruiz" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="qc-phone">WhatsApp / Tel.</label>
+                <input type="tel" id="qc-phone" class="input" placeholder="33 1234 5678" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="qc-address">Dirección de entrega *</label>
+              <input type="text" id="qc-address" class="input" placeholder="Calle, número, colonia y ciudad" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label" for="qc-ref">Referencias</label>
+                <input type="text" id="qc-ref" class="input" placeholder="Frente al parque" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="qc-rfc">RFC (opcional)</label>
+                <input type="text" id="qc-rfc" class="input" placeholder="XAXX010101000" />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-quick-client" style="flex:1;">Guardar y usar cliente</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-quick-client">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de Precios Global + IVA -->
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title">2. Tarifa de precios</h2>
+            <span class="badge badge-neutral" id="active-tier-hint">Tarifa pública activa</span>
+          </div>
+          <div class="tier-segmented" role="group" aria-label="Seleccionar tarifa de precios">
+            <button type="button" class="tier-btn active" data-tier="menudeo" id="tier-btn-menudeo">
+              <span>Menudeo</span>
+              <small>Precio lista</small>
+            </button>
+            <button type="button" class="tier-btn" data-tier="mayoreo" id="tier-btn-mayoreo">
+              <span>Mayoreo</span>
+              <small>Distribuidor</small>
+            </button>
+            <button type="button" class="tier-btn" data-tier="especial" id="tier-btn-especial">
+              <span>Especial</span>
+              <small>Ajustable</small>
+            </button>
+          </div>
+          <div class="iva-row">
+            <span class="iva-label">Impuestos (IVA 16%):</span>
+            <div class="iva-pills" role="group" aria-label="Modo de IVA">
+              <button type="button" class="iva-pill active" data-iva="neto" id="iva-mode-neto">Neto (incl.)</button>
+              <button type="button" class="iva-pill" data-iva="desglosado" id="iva-mode-desglosado">Desglosar</button>
+              <button type="button" class="iva-pill" data-iva="mas_iva" id="iva-mode-mas">+16% IVA</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Catálogo Rápido -->
+        <div>
+          <div class="section-header" style="padding: 0 2px;">
+            <h2 class="section-title">3. Catálogo Extrema Pasión</h2>
+            <button type="button" class="btn btn-ghost" id="btn-clear-cart" hidden>Limpiar pedido</button>
+          </div>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input type="search" id="catalog-search" class="input search-input" placeholder="Buscar tequila, crema, licor o SKU..." autocomplete="off" />
+          </div>
+          <div class="category-strip" id="category-strip" role="tablist" aria-label="Categorías de productos"></div>
+          <div class="product-list" id="order-product-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HISTORIAL DE PEDIDOS -->
+      <section class="tab-view" id="view-historial" aria-label="Historial de remisiones">
+        <h2 class="section-heading">Historial de remisiones</h2>
+        <div class="stats-strip">
+          <div class="stat-card">
+            <div class="stat-label">Pedidos emitidos</div>
+            <div class="stat-value tabular" id="stat-orders-count">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Monto acumulado</div>
+            <div class="stat-value tabular" id="stat-orders-total">$0.00</div>
+          </div>
+        </div>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input type="search" id="history-search" class="input search-input" placeholder="Buscar por folio o cliente..." autocomplete="off" />
+        </div>
+        <div id="history-list"></div>
+      </section>
+
+      <!-- TAB 3: CATÁLOGO Y CLIENTES -->
+      <section class="tab-view" id="view-gestion" aria-label="Catálogo y clientes">
+        <h2 class="section-heading">Catálogo y clientes</h2>
+        <div class="subtabs" role="tablist">
+          <button type="button" class="subtab-btn active" id="subtab-products" data-subtab="products">Productos (<span id="products-count-label">36</span>)</button>
+          <button type="button" class="subtab-btn" id="subtab-clients" data-subtab="clients">Clientes</button>
+        </div>
+
+        <!-- Subtab Productos -->
+        <div id="manage-products-pane">
+          <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-product" style="flex:1;">+ Nuevo producto</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">Exportar CSV</button>
+            <label class="btn btn-secondary btn-sm" for="input-import-csv" style="cursor:pointer;">
+              Importar CSV
+              <input type="file" id="input-import-csv" accept=".csv,text/csv" hidden />
+            </label>
+          </div>
+          <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">
+            Toca la imagen de cualquier producto para agregar o cambiar su foto, o usa ✎ para ajustar precios Menudeo, Mayoreo y Especial.
+          </p>
+          <input type="file" id="input-quick-prod-photo" accept="image/*" hidden />
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input type="search" id="manage-product-search" class="input search-input" placeholder="Filtrar productos o categorías..." autocomplete="off" />
+          </div>
+          <div id="manage-product-list"></div>
+        </div>
+
+        <!-- Subtab Clientes -->
+        <div id="manage-clients-pane" hidden>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-add-client">+ Nuevo cliente</button>
+          </div>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input type="search" id="manage-client-search" class="input search-input" placeholder="Buscar cliente o dirección..." autocomplete="off" />
+          </div>
+          <div id="manage-client-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PERSONALIZACIÓN DE NOTA DE REMISIÓN -->
+      <section class="tab-view" id="view-config" aria-label="Personalizar nota de remisión">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+          <h2 class="section-heading" style="margin:0;">Mi Nota de Remisión</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-preview-sample-remision">Vista previa</button>
+        </div>
+
+        <form id="settings-form">
+          <div class="card">
+            <h3 class="section-title" style="margin-bottom:12px;">Logotipo y color de marca</h3>
+            <div class="logo-uploader" style="margin-bottom:14px;">
+              <div class="logo-preview-box" id="settings-logo-preview">
+                <img src="./logo-extrema-pasion.jpg" alt="Extrema Pasión" />
+              </div>
+              <div style="display:flex; flex-direction:column; gap:7px; flex:1;">
+                <label class="btn btn-secondary btn-sm" for="input-logo-upload" style="cursor:pointer;">
+                  Cambiar logotipo (PNG/JPG)
+                  <input type="file" id="input-logo-upload" accept="image/*" hidden />
+                </label>
+                <button type="button" class="btn btn-ghost" id="btn-remove-logo" style="align-self:flex-start;">Quitar logotipo</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Color principal de la nota</span>
+              <div class="swatch-row" id="accent-swatches">
+                <button type="button" class="swatch-btn active" data-color="#7a1f2b" style="background:#7a1f2b;" aria-label="Vino Pasión"></button>
+                <button type="button" class="swatch-btn" data-color="#1f1d1b" style="background:#1f1d1b;" aria-label="Negro Artesanal"></button>
+                <button type="button" class="swatch-btn" data-color="#0f5132" style="background:#0f5132;" aria-label="Verde Agave"></button>
+                <button type="button" class="swatch-btn" data-color="#8a5a18" style="background:#8a5a18;" aria-label="Dorado Agave"></button>
+                <button type="button" class="swatch-btn" data-color="#1e3a5f" style="background:#1e3a5f;" aria-label="Azul Marino"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title" style="margin-bottom:12px;">Datos comerciales de tu marca</h3>
+            <div class="field">
+              <label class="field-label" for="cfg-company">Nombre comercial *</label>
+              <input type="text" id="cfg-company" class="input" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="cfg-tagline">Giro o eslogan</label>
+              <input type="text" id="cfg-tagline" class="input" placeholder="Tequilas, Cremas de Licor y Licores Artesanales" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label" for="cfg-phone">Teléfono comercial</label>
+                <input type="tel" id="cfg-phone" class="input" placeholder="33 0000 0000" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="cfg-email">Correo o sitio web</label>
+                <input type="text" id="cfg-email" class="input" placeholder="ventas@extremapasion.mx" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="cfg-address">Dirección comercial / Bodega</label>
+              <input type="text" id="cfg-address" class="input" placeholder="Calle, número, colonia, ciudad" />
+            </div>
+          </div>
+
+          <!-- INFORMACIÓN FISCAL EDITABLE -->
+          <div class="card">
+            <div class="section-header">
+              <h3 class="section-title">Información fiscal (Editable)</h3>
+              <span class="badge badge-especial" id="fiscal-status-badge">Pendiente</span>
+            </div>
+            <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">
+              Actualiza estos datos cuando recibas tu constancia fiscal. Puedes activar o pausar su aparición en la nota en cualquier momento.
+            </p>
+            <div class="switch-row">
+              <div class="switch-text">
+                Mostrar datos fiscales en la nota
+                <span class="switch-sub">Incluye Razón Social, RFC, Régimen y C.P. en la remisión</span>
+              </div>
+              <label class="toggle-switch" aria-label="Mostrar datos fiscales en la nota">
+                <input type="checkbox" id="cfg-show-fiscal" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="field">
+              <label class="field-label" for="cfg-fiscal-name">Razón social / Nombre fiscal</label>
+              <input type="text" id="cfg-fiscal-name" class="input" placeholder="Ej. Destilados Extrema Pasión S.A. de C.V." />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label" for="cfg-rfc">RFC</label>
+                <input type="text" id="cfg-rfc" class="input" placeholder="Por actualizar" maxlength="13" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="cfg-fiscal-zip">C.P. Fiscal</label>
+                <input type="text" id="cfg-fiscal-zip" class="input tabular" placeholder="Ej. 44100" maxlength="5" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="cfg-fiscal-regime">Régimen fiscal (SAT)</label>
+              <select id="cfg-fiscal-regime" class="select">
+                <option value="">-- Seleccionar régimen (pendiente) --</option>
+                <option value="601 - General de Ley Personas Morales">601 - General de Ley Personas Morales</option>
+                <option value="612 - Personas Físicas con Act. Empresariales y Profesionales">612 - Personas Físicas con Act. Empresariales y Profesionales</option>
+                <option value="626 - Régimen Simplificado de Confianza (RESICO)">626 - Régimen Simplificado de Confianza (RESICO)</option>
+                <option value="621 - Incorporación Fiscal">621 - Incorporación Fiscal</option>
+                <option value="603 - Personas Morales con Fines no Lucrativos">603 - Personas Morales con Fines no Lucrativos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="cfg-fiscal-address">Domicilio fiscal completo</label>
+              <input type="text" id="cfg-fiscal-address" class="input" placeholder="Calle, número, colonia, municipio, estado" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="cfg-fiscal-email">Correo para facturación</label>
+              <input type="email" id="cfg-fiscal-email" class="input" placeholder="facturacion@extremapasion.mx" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title" style="margin-bottom:12px;">Agente de ventas y folio</h3>
+            <div class="field">
+              <label class="field-label" for="cfg-agent-name">Nombre del agente de ventas *</label>
+              <input type="text" id="cfg-agent-name" class="input" required />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label" for="cfg-agent-phone">WhatsApp del agente</label>
+                <input type="tel" id="cfg-agent-phone" class="input" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="cfg-agent-route">Ruta o zona</label>
+                <input type="text" id="cfg-agent-route" class="input" placeholder="Ej. Zona Metropolitana" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label" for="cfg-folio-prefix">Prefijo de folio</label>
+                <input type="text" id="cfg-folio-prefix" class="input" placeholder="EP-" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="cfg-next-folio">Siguiente consecutivo</label>
+                <input type="number" id="cfg-next-folio" class="input tabular" min="1" step="1" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="cfg-footer-note">Leyenda al pie de la nota</label>
+              <textarea id="cfg-footer-note" class="textarea" rows="2"></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btn-save-settings">Guardar personalización e info fiscal</button>
+        </form>
+
+        <div class="card" style="margin-top:12px;">
+          <h3 class="section-title" style="margin-bottom:10px;">Respaldo de datos (Offline)</h3>
+          <div class="grid-2">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-backup-json">Descargar respaldo</button>
+            <label class="btn btn-secondary btn-sm" for="input-restore-json" style="cursor:pointer;">
+              Restaurar JSON
+              <input type="file" id="input-restore-json" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="card" id="install-app-card" style="margin-top:12px;">
+          <div class="section-header">
+            <h3 class="section-title">Instalar como App Móvil</h3>
+            <span class="badge badge-mayoreo" id="install-status-badge">Android / iPhone</span>
+          </div>
+          <p style="margin:0 0 10px; font-size:12.5px; color:var(--text-secondary);">
+            Agrega <strong>Extrema Pasión</strong> a la pantalla de inicio de tu celular para abrirla como app nativa y trabajar sin internet.
+          </p>
+          <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-install-app">Instalar App en este celular</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Order Summary Bar -->
+    <div class="floating-cart-bar hidden" id="floating-cart-bar">
+      <div class="cart-bar-summary">
+        <span class="cart-bar-count tabular" id="cart-bar-count">0 productos · 0 uds.</span>
+        <span class="cart-bar-total tabular" id="cart-bar-total">$0.00</span>
+      </div>
+      <button type="button" class="cart-bar-cta" id="btn-open-checkout">
+        Revisar pedido
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-item active" data-tab="pedido" id="nav-pedido">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>Pedido</span>
+        <span class="nav-badge tabular" id="nav-cart-badge" hidden>0</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="historial" id="nav-historial">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Historial</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="gestion" id="nav-gestion">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <span>Catálogo</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="config" id="nav-config">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Mi Nota</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: REVISIÓN Y CIERRE DEL PEDIDO (FIRMA + NOTAS) -->
+  <div class="modal-backdrop" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="checkout-modal-title">Finalizar pedido</h2>
+        <button type="button" class="icon-btn" data-close-modal="checkout-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="client-preview" id="checkout-client-box" style="margin-top:0; margin-bottom:12px;"></div>
+        <div id="checkout-items-list"></div>
+        <div class="totals-box" id="checkout-totals-box"></div>
+
+        <div class="grid-2" style="margin-bottom:11px;">
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label" for="order-payment-method">Forma de pago</label>
+            <select id="order-payment-method" class="select">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="Crédito 7 días">Crédito 7 días</option>
+              <option value="Crédito 15 días">Crédito 15 días</option>
+              <option value="Crédito 30 días">Crédito 30 días</option>
+              <option value="Contra entrega">Contra entrega</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label" for="order-delivery-date">Fecha entrega</label>
+            <input type="date" id="order-delivery-date" class="input" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="order-notes">Observaciones / Notas de entrega</label>
+          <textarea id="order-notes" class="textarea" rows="2" placeholder="Ej. Entregar por puerta lateral antes de las 4pm..."></textarea>
+        </div>
+
+        <div class="field">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <label class="field-label" style="margin:0;">Firma de recibido (opcional)</label>
+            <button type="button" class="btn btn-ghost" id="btn-clear-sig" style="padding:2px 8px; min-height:26px; font-size:12px; white-space:nowrap; flex-shrink:0;">Limpiar firma</button>
+          </div>
+          <div class="sig-wrap">
+            <canvas id="signature-canvas" class="sig-canvas" width="460" height="130"></canvas>
+            <span class="sig-hint" id="sig-hint">Firma aquí con tu dedo o mouse</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="checkout-modal">Seguir editando</button>
+        <button type="button" class="btn btn-primary" id="btn-emit-remision" style="flex:1;">Generar Nota de Remisión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: NOTA DE REMISIÓN PERSONALIZADA -->
+  <div class="modal-backdrop" id="remision-modal" role="dialog" aria-modal="true" aria-labelledby="remision-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="remision-modal-title">Nota de Remisión</h2>
+        <button type="button" class="icon-btn" data-close-modal="remision-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" style="background: var(--bg);">
+        <article class="remision-paper" id="remision-printable"></article>
+      </div>
+      <div class="modal-footer">
+        <div class="rem-action-grid">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-rem-print">Imprimir / PDF</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-rem-png">Guardar Imagen PNG</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-rem-whatsapp">Enviar WhatsApp</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-rem-copy">Copiar resumen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ALTA / EDICIÓN DE PRODUCTO (CON FOTO) -->
+  <div class="modal-backdrop" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="product-modal-title">Nuevo producto</h2>
+        <button type="button" class="icon-btn" data-close-modal="product-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="product-form" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="modal-body">
+          <input type="hidden" id="prod-id" />
+          <div class="prod-photo-uploader">
+            <div class="prod-photo-preview" id="prod-photo-preview"></div>
+            <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
+              <label class="btn btn-secondary btn-sm" for="input-prod-photo" style="cursor:pointer;">
+                Subir / Cambiar foto
+                <input type="file" id="input-prod-photo" accept="image/*" hidden />
+              </label>
+              <button type="button" class="btn btn-ghost" id="btn-remove-prod-photo" style="align-self:flex-start;" hidden>Quitar foto</button>
+              <span style="font-size:11px; color:var(--text-muted);">Se optimiza automáticamente para cargar rápido offline.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="prod-name">Nombre del producto *</label>
+            <input type="text" id="prod-name" class="input" required placeholder="Ej. Tequila Reposado Premium 750 ml" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="prod-sku">Código / SKU</label>
+              <input type="text" id="prod-sku" class="input" placeholder="TEQ-P06" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="prod-unit">Presentación / Unidad *</label>
+              <input type="text" id="prod-unit" class="input" required placeholder="botella 750ml, 1L, 5L" value="botella 750ml" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="prod-category">Línea / Categoría</label>
+            <input type="text" id="prod-category" class="input" list="category-suggestions" placeholder="Elige existente o escribe una nueva línea" />
+            <datalist id="category-suggestions"></datalist>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label" for="prod-menudeo" style="color:var(--tier-menudeo-fg);">Menudeo ($) *</label>
+              <input type="number" id="prod-menudeo" class="input tabular" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="prod-mayoreo" style="color:var(--tier-mayoreo-fg);">Mayoreo ($) *</label>
+              <input type="number" id="prod-mayoreo" class="input tabular" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="prod-especial" style="color:var(--tier-especial-fg);">Especial ($) *</label>
+              <input type="number" id="prod-especial" class="input tabular" min="0" step="0.01" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="product-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="flex:1;">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ALTA / EDICIÓN DE CLIENTE -->
+  <div class="modal-backdrop" id="client-modal" role="dialog" aria-modal="true" aria-labelledby="client-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="client-modal-title">Nuevo cliente</h2>
+        <button type="button" class="icon-btn" data-close-modal="client-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="client-form" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="modal-body">
+          <input type="hidden" id="cli-id" />
+          <div class="field">
+            <label class="field-label" for="cli-business">Nombre del negocio / Razón social *</label>
+            <input type="text" id="cli-business" class="input" required placeholder="Ej. Vinatería La Antigua" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="cli-contact">Contacto / Recibe *</label>
+              <input type="text" id="cli-contact" class="input" required placeholder="Ej. Roberto Torres" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="cli-phone">Teléfono / WhatsApp</label>
+              <input type="tel" id="cli-phone" class="input" placeholder="33 2345 6789" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="cli-address">Dirección completa de entrega *</label>
+            <input type="text" id="cli-address" class="input" required placeholder="Calle, número, colonia, C.P., ciudad" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="cli-ref">Referencias de ubicación</label>
+            <input type="text" id="cli-ref" class="input" placeholder="Esquina con Av. Hidalgo" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="cli-rfc">RFC (opcional)</label>
+              <input type="text" id="cli-rfc" class="input" placeholder="XAXX010101000" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="cli-tier">Tarifa preferida</label>
+              <select id="cli-tier" class="select">
+                <option value="menudeo">Menudeo</option>
+                <option value="mayoreo">Mayoreo</option>
+                <option value="especial">Especial</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="client-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="flex:1;">Guardar cliente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: INSTALACIÓN EN CELULAR (ANDROID / IPHONE) -->
+  <div class="modal-backdrop" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="install-modal-title">Instalar Extrema Pasión</h2>
+        <button type="button" class="icon-btn" data-close-modal="install-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px; font-size:13.5px; color:var(--text-secondary);">
+          Sigue estos pasos rápidos según tu teléfono para tener el ícono de <strong>Extrema Pasión</strong> en tu pantalla de inicio y usarla sin internet:
+        </p>
+        <div class="card" style="margin-bottom:10px;">
+          <h3 class="section-title" style="margin-bottom:6px;">En Android (Chrome)</h3>
+          <ol style="margin:0; padding-left:18px; font-size:13px; color:var(--text-secondary); line-height:1.55;">
+            <li>Abre el enlace de la app en <strong>Google Chrome</strong>.</li>
+            <li>Toca el menú <strong>⋮</strong> (arriba a la derecha).</li>
+            <li>Elige <strong>«Instalar aplicación»</strong> o <strong>«Agregar a pantalla principal»</strong> y confirma.</li>
+          </ol>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="section-title" style="margin-bottom:6px;">En iPhone (Safari)</h3>
+          <ol style="margin:0; padding-left:18px; font-size:13px; color:var(--text-secondary); line-height:1.55;">
+            <li>Abre el enlace de la app en <strong>Safari</strong>.</li>
+            <li>Toca el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba, abajo al centro).</li>
+            <li>Desliza y selecciona <strong>«Agregar a inicio»</strong> y luego <strong>Agregar</strong>.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-block" data-close-modal="install-modal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
